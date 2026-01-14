@@ -80,7 +80,16 @@ class RocketLander(gym.Env):
 
         self.impulsePos = (0, 0)
 
-        self.action_space = [0, 0, 0]       # Main Engine, Nozzle Angle, Left/Right Engine
+                # Continuous action space: [main_engine, side_engine, nozzle_angle]
+        # main_engine: 0 → 1 (throttle)
+        # side_engine: -1 → 1 (left/right thrust)
+        # nozzle_angle: -1 → 1 (control nozzle direction)
+        self.action_space = spaces.Box(
+            low=np.array([0.0, -1.0, -1.0], dtype=np.float32),
+            high=np.array([1.0, 1.0, 1.0], dtype=np.float32),
+            dtype=np.float32
+        )
+
         self.untransformed_state = [0] * 6  # Non-normalized state
 
         self.reset()
@@ -287,8 +296,7 @@ class RocketLander(gym.Env):
                 dx_part2 = - cos * engine_dir * SIDE_ENGINE_AWAY / SCALE
                 dx = dx_part1 + dx_part2
 
-                dy = np.sqrt(
-                    np.square(constant) - np.square(dx_part1)) * y_dir - sin * engine_dir * SIDE_ENGINE_AWAY / SCALE
+                dy = np.sqrt(np.clip(np.square(constant) - np.square(dx_part1),3e-15, None)) * y_dir - sin * engine_dir * SIDE_ENGINE_AWAY / SCALE
 
                 # Force magnitude
                 oy = -cos * dispersion[0] - sin * (3 * dispersion[1] + engine_dir * SIDE_ENGINE_AWAY / SCALE)
@@ -340,6 +348,32 @@ class RocketLander(gym.Env):
         untransformed_state = [pos.x, pos.y, vel.x, vel.y, self.lander.angle, self.lander.angularVelocity]
 
         return state, untransformed_state
+    def reset(self, *, seed=None, options=None):
+        # handle seeding if needed
+        if seed is not None:
+            self._seed(seed)
+
+        obs = self._reset()   # call the original reset logic
+        return np.array(obs, dtype=np.float32)
+
+
+
+    def step(self, action):
+        obs, reward, done, info = self._step(action)
+        # Gymnasium wants (obs, reward, terminated, truncated, info)
+        terminated = done
+        truncated = False
+        return np.array(obs, dtype=np.float32), reward, terminated, truncated, info
+
+
+    def render(self, mode="human"):
+        if not hasattr(self, 'viewer') or self.viewer is None:
+            from gym.envs.classic_control import rendering
+            self.viewer = rendering.Viewer(600, 400)  # adjust size
+
+        # draw rocket, ground, etc. (check if code already exists somewhere)
+        return self.viewer.render(return_rgb_array=(mode == "rgb_array"))
+
 
     # ['dx','dy','x_vel','y_vel','theta','theta_dot','left_ground_contact','right_ground_contact']
     def __compute_rewards(self, state, main_engine_power, side_engine_power, part_angle):

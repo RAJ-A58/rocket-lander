@@ -1,12 +1,15 @@
-"""
-Author: Reuben Ferrante
-Date:   16/08/2017
-Description: This is the  main running point of the simulation. Set settings, algorithm, episodes,...
-"""
-
-from environments.rocketlander import RocketLander
+from environments.rocketlander1 import RocketLander
 from constants import LEFT_GROUND_CONTACT, RIGHT_GROUND_CONTACT
 import numpy as np
+
+# Monkey patch the step method to return 4 values
+original_step = RocketLander.step
+def patched_step(self, action):
+    obs, reward, terminated, truncated, info = original_step(self, action)
+    done = terminated or truncated
+    return obs, reward, done, info
+
+RocketLander.step = patched_step
 
 if __name__ == "__main__":
     # Settings holds all the settings for the rocket lander environment.
@@ -18,12 +21,6 @@ if __name__ == "__main__":
 
     env = RocketLander(settings)
     s = env.reset()
-
-    from control_and_ai.pid import PID_Benchmark
-
-    # Initialize the PID algorithm
-    pid = PID_Benchmark()
-
     left_or_right_barge_movement = np.random.randint(0, 2)
     epsilon = 0.05
     total_reward = 0
@@ -31,13 +28,13 @@ if __name__ == "__main__":
 
     for episode in range(episode_number):
         while (1):
-            a = pid.pid_algorithm(s) # pass the state to the algorithm, get the actions
+            a=env.action_space.sample()
             # Step through the simulation (1 step). Refer to Simulation Update in constants.py
             s, r, done, info = env.step(a)
             total_reward += r   # Accumulate reward
             # -------------------------------------
             # Optional render
-            env.render()
+            env._render()
             # Draw the target
             env.draw_marker(env.landing_coordinates[0], env.landing_coordinates[1])
             # Refresh render

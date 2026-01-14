@@ -1,4 +1,38 @@
+# --- Python & Bytecode ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- IDEs & Editors ---
+.idea/
+.vscode/
+*.swp
+
+# --- Jupyter Notebooks ---
 *.ipynb
-ipynb_checkpoints/*
-.idea/*
-__pycache__/*
+.ipynb_checkpoints/
+
+# --- TensorBoard & Logs ---
+# Ignores specific event files everywhere
+events.out.tfevents*
+# Ignores specific log directories found in your repo
+logs/
+ppo_rocketlander_tensorboard/
+control_and_ai/DDPG/logs/
+evaluation_scripts/logs/
+
+# --- Models & Checkpoints ---
+# Tensorflow/Pytorch checkpoints
+*.ckpt*
+*.pth
+checkpoint
+# Large model zip files
+*.zip
+# Specific model folders (optional, if you want to exclude them)
+control_and_ai/DDPG/model_*/
+
+# --- Data & Results ---
+*.npy
+*.npz
+*.csv

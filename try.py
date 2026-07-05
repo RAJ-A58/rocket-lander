@@ -11,21 +11,14 @@ lander_settings = {
 
 env = RocketLander(settings=lander_settings)
 
-obs, info = env.reset() if isinstance(env.reset(), tuple) else (env.reset(), {})
+obs = env.reset()
 for step in range(300):  # run for ~10 seconds
     env.render()
     action = env.action_space.sample()  # random action
-    result = env.step(action)
-
-    # Handle Gymnasium and Gym
-    if len(result) == 5:
-        obs, reward, terminated, truncated, info = result
-        done = terminated or truncated
-    else:
-        obs, reward, done, info = result
+    obs, reward, done, info = env.step(action)
 
     if done:
-        obs, info = env.reset() if isinstance(env.reset(), tuple) else (env.reset(), {})
+        obs = env.reset()
     time.sleep(1/30)
 
 env.close()

@@ -9,53 +9,6 @@ from stable_baselines3.common.env_checker import check_env
 from environments.rocketlander1 import RocketLander
 from constants import LEFT_GROUND_CONTACT, RIGHT_GROUND_CONTACT
 
-class RocketLanderWrapper(gym.Env):
-    def __init__(self, settings):
-        super().__init__()
-        self.env = RocketLander(settings)
-
-        # Convert old gym spaces to gymnasium-compatible spaces
-        if hasattr(self.env.action_space, "low"):
-            self.action_space = spaces.Box(
-                low=np.array(self.env.action_space.low, dtype=np.float32),
-                high=np.array(self.env.action_space.high, dtype=np.float32),
-                dtype=np.float32
-            )
-        else:
-            self.action_space = self.env.action_space
-
-        if hasattr(self.env.observation_space, "low"):
-            self.observation_space = spaces.Box(
-                low=np.array(self.env.observation_space.low, dtype=np.float32),
-                high=np.array(self.env.observation_space.high, dtype=np.float32),
-                dtype=np.float32
-            )
-        else:
-            self.observation_space = self.env.observation_space
-
-    def reset(self, **kwargs):
-        obs = self.env.reset()
-        # Gymnasium expects (obs, info)
-        return obs, {}
-
-    def step(self, action):
-        result = self.env.step(action)
-        # Handle both 4- and 5-element return signatures
-        if len(result) == 4:
-            obs, reward, done, info = result
-            result = (obs, reward, done, False, info)
-        obs, reward, done, truncated, info = result
-        return obs, reward, done, truncated, info
-
-    
-    def render(self):
-        self.env._render()
-
-    def close(self):
-        self.env.close()
-
-
-
 if __name__ == "__main__":
 
     # Environment settings (same as your simulation)
@@ -67,8 +20,8 @@ if __name__ == "__main__":
         'Initial Force': 'random'
     }
 
-    # Initialize wrapped environment
-    env = RocketLanderWrapper(settings)
+    # Initialize environment
+    env = RocketLander(settings)
 
     # Optional sanity check (checks action & obs space correctness)
     check_env(env, warn=True)
@@ -96,15 +49,15 @@ if __name__ == "__main__":
     print("Trained model saved as ppo_rocketlander.zip")
 
     # Test the trained model
-    obs, info = env.reset()
+    obs = env.reset()
     print("\n Starting test run...\n")
 
     for _ in range(2000):
         action, _states = model.predict(obs, deterministic=True)
-        obs, reward, done, _, info = env.step(action)
+        obs, reward, done, info = env.step(action)
         env.render()
         if done:
-            obs, info = env.reset()
+            obs = env.reset()
 
     env.close()
     print("Test run complete!")

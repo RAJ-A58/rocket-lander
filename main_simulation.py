@@ -2,15 +2,6 @@ from environments.rocketlander1 import RocketLander
 from constants import LEFT_GROUND_CONTACT, RIGHT_GROUND_CONTACT
 import numpy as np
 
-# Monkey patch the step method to return 4 values
-original_step = RocketLander.step
-def patched_step(self, action):
-    obs, reward, terminated, truncated, info = original_step(self, action)
-    done = terminated or truncated
-    return obs, reward, done, info
-
-RocketLander.step = patched_step
-
 if __name__ == "__main__":
     # Settings holds all the settings for the rocket lander environment.
     settings = {'Side Engines': True,

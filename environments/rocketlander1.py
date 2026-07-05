@@ -360,10 +360,7 @@ class RocketLander(gym.Env):
 
     def step(self, action):
         obs, reward, done, info = self._step(action)
-        # Gymnasium wants (obs, reward, terminated, truncated, info)
-        terminated = done
-        truncated = False
-        return np.array(obs, dtype=np.float32), reward, terminated, truncated, info
+        return np.array(obs, dtype=np.float32), reward, done, info
 
 
     def render(self, mode="human"):

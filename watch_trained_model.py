@@ -2,7 +2,7 @@ import time
 import numpy as np
 import gym
 from stable_baselines3 import PPO
-from environments.rocketlander import RocketLander
+from environments.rocketlander1 import RocketLander
 
 # 🧠 Fix for OpenGL blank window bug in some terminals
 import pyglet
@@ -15,12 +15,7 @@ class RocketLanderWrapper(gym.Env):
         self.env = RocketLander(settings)
 
         self.action_space = self.env.action_space
-        self.observation_space = gym.spaces.Box(
-            low=-np.inf,
-            high=np.inf,
-            shape=self.env.observation_space.shape,
-            dtype=np.float32
-        )
+        self.observation_space = self.env.observation_space
 
     def reset(self):
         obs = self.env.reset()
@@ -29,8 +24,7 @@ class RocketLanderWrapper(gym.Env):
         return obs
 
     def step(self, action):
-        obs, reward, terminated, truncated, info = self.env.step(action)
-        done = terminated or truncated
+        obs, reward, done, info = self.env.step(action)
         return np.array(obs, dtype=np.float32), reward, done, info
 
     def render(self, mode="human"):
